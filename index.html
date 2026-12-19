@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeFrame — Vertical Video Safe-Zone &amp; Hook Previewer</title>
+  <meta name="description" content="Preview Instagram Reels, TikTok, and YouTube Shorts UI overlays, check 9:16 safe zones, loop your 3-second hook, and export 1080x1920 transparent PNG guides." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">9:16</span>
+        <div>
+          <h1>SafeFrame</h1>
+          <p class="subtitle">Vertical Video Safe-Zone &amp; Hook Previewer</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="badge-local">100% Client-Side</span>
+        <button id="btn-export-png" class="btn btn-primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export 1080×1920 PNG Guide
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Control Panel -->
+      <aside class="panel controls-panel">
+        <!-- Media Upload -->
+        <section class="control-group">
+          <h2 class="group-title">Media Source</h2>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload vertical video or image">
+            <input id="file-input" type="file" accept="video/*,image/*" hidden />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p class="dropzone-label">Drop video or image here</p>
+            <span class="dropzone-hint">MP4, MOV, WebM, PNG, JPG</span>
+          </div>
+          <div class="media-meta">
+            <span id="file-name" class="file-name">Demo Preview Active</span>
+            <button id="btn-reset-demo" class="btn-link" type="button">Reset Demo</button>
+          </div>
+        </section>
+
+        <!-- Platform Selector -->
+        <section class="control-group">
+          <h2 class="group-title">Platform Preset</h2>
+          <div class="segmented-grid" role="radiogroup" aria-label="Select platform">
+            <button class="segment-btn active" data-platform="reels" type="button">Reels</button>
+            <button class="segment-btn" data-platform="tiktok" type="button">TikTok</button>
+            <button class="segment-btn" data-platform="shorts" type="button">Shorts</button>
+            <button class="segment-btn" data-platform="universal" type="button">Universal</button>
+          </div>
+          <div id="preset-specs" class="specs-card">
+            <div class="spec-row"><span>Safe Area</span><strong id="spec-safe-dims">870 × 1280 px</strong></div>
+            <div class="spec-row"><span>Top / Bottom</span><strong id="spec-tb">220px / 420px</strong></div>
+            <div class="spec-row"><span>Left / Right</span><strong id="spec-lr">60px / 150px</strong></div>
+          </div>
+        </section>
+
+        <!-- Overlays -->
+        <section class="control-group">
+          <h2 class="group-title">Overlays</h2>
+          <label class="toggle-row">
+            <span>Platform UI Mockup <kbd>U</kbd></span>
+            <input id="toggle-ui" type="checkbox" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>Safe-Zone Guides <kbd>G</kbd></span>
+            <input id="toggle-zones" type="checkbox" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>Rule of Thirds Grid</span>
+            <input id="toggle-grid" type="checkbox" />
+            <span class="switch"></span>
+          </label>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="opacity-slider">Guide Opacity</label>
+              <span id="opacity-value" class="mono">85%</span>
+            </div>
+            <input id="opacity-slider" type="range" min="15" max="100" value="85" />
+          </div>
+        </section>
+
+        <!-- Caption Overlap Tester -->
+        <section class="control-group">
+          <h2 class="group-title">Caption Overlap Tester</h2>
+          <label class="input-label" for="input-handle">Account Handle</label>
+          <input id="input-handle" class="text-input" type="text" value="@yourbrand" maxlength="30" />
+
+          <label class="input-label" for="input-caption">Preview Caption</label>
+          <textarea id="input-caption" class="text-input" rows="2" maxlength="140">Watch how your opening hook sits right inside the safe zone before exporting. #editing #reels</textarea>
+        </section>
+      </aside>
+
+      <!-- Center Stage -->
+      <section class="stage-area">
+        <div class="phone-frame">
+          <div class="dynamic-island" aria-hidden="true"></div>
+
+          <div id="viewport" class="viewport">
+            <!-- Demo Preview Card (visible when no file uploaded) -->
+            <div id="demo-stage" class="demo-stage">
+              <div class="demo-badge">00:00 — 00:03 HOOK</div>
+              <h3 class="demo-headline">STOP LOSING<br />VIEWERS IN<br />THE FIRST 3s</h3>
+              <p class="demo-sub">Drop your vertical cut here to test UI clearance &amp; hook pacing.</p>
+            </div>
+
+            <!-- Uploaded Media Elements -->
+            <video id="preview-video" class="media-el hidden" playsinline loop></video>
+            <img id="preview-image" class="media-el hidden" alt="Uploaded vertical preview" />
+
+            <!-- Rule of Thirds Grid -->
+            <div id="grid-overlay" class="grid-overlay hidden" aria-hidden="true">
+              <div class="grid-line v-1"></div>
+              <div class="grid-line v-2"></div>
+              <div class="grid-line h-1"></div>
+              <div class="grid-line h-2"></div>
+            </div>
+
+            <!-- Safe-Zone Danger Areas -->
+            <div id="safe-zone-overlay" class="safe-zone-overlay" aria-hidden="true">
+              <div id="zone-top" class="danger-zone zone-top"><span class="zone-tag"></span></div>
+              <div id="zone-bottom" class="danger-zone zone-bottom"><span class="zone-tag"></span></div>
+              <div id="zone-left" class="danger-zone zone-left"></div>
+              <div id="zone-right" class="danger-zone zone-right"><span class="zone-tag"></span></div>
+              <div id="safe-box" class="safe-box">
+                <span class="safe-pill">SAFE ZONE</span>
+              </div>
+            </div>
+
+            <!-- Platform UI Mockup -->
+            <div id="platform-ui-overlay" class="platform-ui-overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Video Playback & 3-Second Hook Bar -->
+        <div id="player-bar" class="player-bar disabled">
+          <div class="player-top">
+            <div class="player-controls-left">
+              <button id="btn-play" class="icon-btn" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                <svg id="icon-pause" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+              </button>
+              <button id="btn-restart" class="icon-btn" type="button" title="Restart (R)" aria-label="Restart video">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
+              </button>
+              <button id="btn-hook-loop" class="btn-chip" type="button" title="Loop first 3 seconds">
+                <span class="dot"></span> Loop 3s Hook
+              </button>
+            </div>
+
+            <div class="player-controls-right">
+              <span id="timecode" class="mono timecode">00:00.0 / 00:00.0</span>
+              <button id="btn-speed" class="btn-chip mono" type="button" title="Toggle playback speed">1.0x</button>
+              <button id="btn-mute" class="icon-btn" type="button" title="Mute / Unmute" aria-label="Mute or Unmute">
+                <svg id="icon-vol" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
+                <svg id="icon-muted" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="timeline-wrapper">
+            <div id="hook-region" class="hook-region" title="First 3-second hook window"></div>
+            <input id="scrubber" class="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Video timeline" />
+          </div>
+          <div class="timeline-hints">
+            <span><kbd>Space</kbd> Play/Pause</span>
+            <span><kbd>R</kbd> Jump to 0s</span>
+            <span class="hook-legend"><span class="swatch"></span> 0–3s Hook Window</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
